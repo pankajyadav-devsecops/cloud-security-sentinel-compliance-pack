@@ -1,0 +1,62 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "playbookName": {
+      "type": "string",
+      "defaultValue": "soar-quarantine-compromised-vm"
+    },
+    "quarantineNsgId": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Logic/workflows",
+      "apiVersion": "2019-05-01",
+      "name": "[parameters('playbookName')]",
+      "location": "[resourceGroup().location]",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "state": "Enabled",
+        "definition": {
+          "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+          "triggers": {
+            "Microsoft_Sentinel_incident": {
+              "type": "ApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                  }
+                },
+                "path": "/incident-creation"
+              }
+            }
+          },
+          "actions": {
+            "Attach_Quarantine_NSG": {
+              "type": "Http",
+              "inputs": {
+                "method": "PATCH",
+                "uri": "https://management.azure.com/subscriptions/@{triggerBody()?['object']?['properties']?['relatedEntities']?[0]?['id']}?api-version=2023-09-01",
+                "body": {
+                  "properties": {
+                    "networkSecurityGroup": {
+                      "id": "[parameters('quarantineNsgId')]"
+                    }
+                  }
+                },
+                "authentication": {
+                  "type": "ManagedServiceIdentity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

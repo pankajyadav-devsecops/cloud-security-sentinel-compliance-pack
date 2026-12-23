@@ -1,0 +1,6 @@
+// Detect brute-force sign-in bursts followed by success on privileged accounts
+SigninLogs
+| where TimeGenerated > ago(1h)
+| summarize FailedCount = countif(ResultType != "0"), SuccessCount = countif(ResultType == "0"), DistinctIPs = dcount(IPAddress) by UserPrincipalName, AppDisplayName
+| where FailedCount >= 15 and (SuccessCount > 0 or DistinctIPs >= 3)
+| project UserPrincipalName, AppDisplayName, FailedCount, SuccessCount, DistinctIPs

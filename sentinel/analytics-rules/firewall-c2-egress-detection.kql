@@ -1,0 +1,7 @@
+// Detect repeated egress attempts to high-risk ports or Threat Intelligence blocked FQDNs
+AZFWNetworkRule
+| where TimeGenerated > ago(24h)
+| where Action == "Deny" or ThreatIntelId_s != ""
+| summarize HitCount = count(), TargetPorts = make_set(DestinationPort) by SourceIp, DestinationIp, ThreatIntelId_s
+| where HitCount >= 10 or ThreatIntelId_s != ""
+| order by HitCount desc

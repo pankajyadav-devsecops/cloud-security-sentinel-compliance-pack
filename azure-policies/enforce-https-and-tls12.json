@@ -1,0 +1,33 @@
+{
+  "properties": {
+    "displayName": "Enforce HTTPS-only and minimum TLS 1.2 on Storage Accounts",
+    "policyType": "Custom",
+    "mode": "All",
+    "description": "Denies Storage Accounts that allow HTTP traffic or TLS versions below TLS1_2.",
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "field": "type",
+            "equals": "Microsoft.Storage/storageAccounts"
+          },
+          {
+            "anyOf": [
+              {
+                "field": "Microsoft.Storage/storageAccounts/supportsHttpsTrafficOnly",
+                "notEquals": true
+              },
+              {
+                "field": "Microsoft.Storage/storageAccounts/minimumTlsVersion",
+                "notEquals": "TLS1_2"
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "effect": "deny"
+      }
+    }
+  }
+}

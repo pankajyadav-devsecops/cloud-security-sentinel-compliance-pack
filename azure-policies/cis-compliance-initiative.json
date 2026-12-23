@@ -1,0 +1,18 @@
+[
+  {
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/404c3081-a854-4457-ae30-26a93ef643f9",
+    "policyDefinitionReferenceId": "SecureTransferToStorageAccounts"
+  },
+  {
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/1e66c121-a66a-4b1f-9b83-0fd99bf0fc2d",
+    "policyDefinitionReferenceId": "KeyVaultPurgeProtectionEnabled"
+  },
+  {
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/0961003e-5a0a-4549-abde-af6a37f2724d",
+    "policyDefinitionReferenceId": "DiskEncryptionOnVirtualMachines"
+  },
+  {
+    "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/4fa4b6c0-31ca-4c0d-b10d-24b96f62a751",
+    "policyDefinitionReferenceId": "LogAnalyticsAgentOnVMs"
+  }
+]
